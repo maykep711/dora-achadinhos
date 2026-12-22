@@ -1,5 +1,5 @@
 /* =====================================================================
-   DORA ACHADINHOS DRAFTS — CONFIGURAÇÃO CENTRAL DO SITE
+   DRAFTLY — CONFIGURAÇÃO CENTRAL DO SITE
    =====================================================================
    Este é o ÚNICO arquivo que precisa mudar quando o domínio próprio
    entrar no ar. Todo o site (login, callback, envio) lê daqui.
@@ -14,11 +14,13 @@
 
    CLIENT_KEY: é o identificador PÚBLICO do app (ele aparece na URL de
    autorização do TikTok, não é segredo). Copie do portal:
-   developers.tiktok.com → My apps → Dora Achadinhos Drafts →
+   developers.tiktok.com → My apps → Draftly →
    Credentials → Client key. O Client SECRET nunca entra neste site.
+   (O produto foi renomeado para Draftly; a troca do nome no portal
+   entra no pacote de reenvio do app.)
    ===================================================================== */
 window.DRAFTS_CONFIG = {
-  APP_NAME: "Dora Achadinhos Drafts",
+  APP_NAME: "Draftly",
 
   // ↓↓↓ COLE O CLIENT KEY DO APP AQUI (portal TikTok for Developers) ↓↓↓
   CLIENT_KEY: "COLE_AQUI_O_CLIENT_KEY_DO_APP",

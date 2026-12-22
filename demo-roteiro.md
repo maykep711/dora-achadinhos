@@ -1,4 +1,4 @@
-# Roteiro do vídeo de demonstração — Dora Achadinhos Drafts
+# Roteiro do vídeo de demonstração — Draftly
 
 Vídeo exigido na revisão do TikTok for Developers: demonstração **real, ponta
 a ponta**, do Login Kit (OAuth) e da Content Posting API **no site ao vivo**,
@@ -29,7 +29,7 @@ depois que o domínio próprio estiver no ar e as URLs do portal atualizadas.
 |---|---|---|---|
 | 1 | 0:00–0:15 | Abrir o navegador e digitar/acessar o **site oficial no domínio próprio**. Rolar a landing: proposta de valor, “Como funciona”, botão de entrar. | Barra de endereços com o domínio próprio; ícone e nome do app no topo da página |
 | 2 | 0:15–0:30 | Clicar em **“Entrar com TikTok”** e mostrar a página de login do site, que explica os escopos pedidos. Clicar em **“Continuar com o TikTok”**. | URL do site ao vivo; texto dos escopos `user.info.basic` e `video.upload` |
-| 3 | 0:30–1:00 | **Tela oficial de autorização do TikTok**: mostrar o nome do app, a conta e as permissões; clicar em **Autorizar**. | Domínio `tiktok.com` na barra de endereços; nome “Dora Achadinhos Drafts”; botão de autorizar |
+| 3 | 0:30–1:00 | **Tela oficial de autorização do TikTok**: mostrar o nome do app, a conta e as permissões; clicar em **Autorizar**. | Domínio `tiktok.com` na barra de endereços; nome “Draftly”; botão de autorizar |
 | 4 | 1:00–1:20 | Retorno automático para o **callback no domínio próprio**: página confirma “Autorização recebida” e a conta aparece **conectada, com nome e foto** (via API). Clicar para ir à tela de envio. | URL de retorno no domínio próprio, com o código na barra; estado conectado com nome/foto reais |
 | 5 | 1:20–1:50 | Na tela de envio: **escolher o arquivo de vídeo** de teste e **digitar a legenda**. Mostrar o resumo do envio (arquivo, tamanho). | Nome/tamanho do arquivo; campo de legenda preenchido |
 | 6 | 1:50–2:40 | Clicar em **“Enviar como rascunho”** e filmar o progresso real: abertura do envio, upload das partes e acompanhamento de status até a confirmação **“Rascunho entregue”** (`SEND_TO_USER_INBOX`). | Etapas avançando na tela, sem cortes; mensagem final de sucesso |
@@ -41,7 +41,7 @@ depois que o domínio próprio estiver no ar e as URLs do portal atualizadas.
 
 ## Narração/texto na tela (sugestão, frases curtas)
 
-1. “Este é o Dora Achadinhos Drafts, uma ferramenta para criadores do TikTok.”
+1. “Este é o Draftly, uma ferramenta para criadores do TikTok.”
 2. “O criador conecta a própria conta com o login oficial do TikTok.”
 3. “Ele autoriza apenas duas permissões: ver o perfil básico e enviar vídeos como rascunho.”
 4. “De volta ao site, a conta aparece conectada.”

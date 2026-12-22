@@ -1,6 +1,6 @@
-# Dora Achadinhos Drafts — site oficial do aplicativo
+# Draftly — site oficial do aplicativo
 
-Site do aplicativo **Dora Achadinhos Drafts** (TikTok for Developers, app ID
+Site do aplicativo **Draftly** (TikTok for Developers, app ID
 `7717987130660063240`): uma ferramenta para **criadores do TikTok** enviarem
 vídeos prontos do computador direto para os rascunhos da própria conta, via
 Login Kit + Content Posting API oficiais. Nada é publicado automaticamente —
@@ -29,7 +29,7 @@ Publicado via GitHub Pages a partir deste repositório.
 Tudo que depende de ambiente mora em **um único arquivo**: `config.js`.
 
 - `CLIENT_KEY` — identificador público do app. Copiar do portal
-  (developers.tiktok.com → My apps → Dora Achadinhos Drafts → Credentials).
+  (developers.tiktok.com → My apps → Draftly → Credentials).
   Enquanto estiver como placeholder, a página de login mostra o aviso
   “configuração em andamento” e não dispara um OAuth quebrado.
   O **Client Secret nunca** entra neste site.
@@ -88,3 +88,8 @@ produto precisa ser comercial e voltado a criadores terceiros, site oficial
 em domínio próprio com experiência funcional e login, e vídeo demo real
 ponta a ponta). Esta versão reconstrói o site como produto; o domínio
 próprio é a etapa final, isolada em `config.js`.
+
+Em 22/12/2026 o produto foi renomeado de “Dora Achadinhos Drafts” para
+**Draftly** — a Dora Achadinhos passa a constar como criadora do produto
+(assinatura no rodapé do site e nos textos legais). A troca do nome no
+portal TikTok for Developers entra no pacote de reenvio do app.
