@@ -4,16 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Autorização — Dora Achadinhos Drafts</title>
-<style>body{font-family:system-ui,Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#222}code{display:block;background:#f4f4f4;border:1px solid #ddd;border-radius:8px;padding:16px;font-size:15px;word-break:break-all;white-space:pre-wrap}</style>
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
 </head>
 <body>
-<h1>Autorização do Dora Achadinhos Drafts</h1>
-<p>Se você chegou aqui pelo botão de autorização do TikTok, copie o código abaixo e envie para a Muse concluir a conexão da sua conta:</p>
-<code id="codigo">lendo o código…</code>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">Dora Achadinhos Drafts</a>
+    <nav><a href="index.html">Início</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="panel" style="max-width:620px;margin:36px auto">
+    <div id="estado"></div>
+    <div id="acao" style="text-align:center;margin-top:18px"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Dora Achadinhos Drafts</span>
+    <nav>
+      <a href="politica-de-privacidade.html">Política de Privacidade</a>
+      <a href="termos-de-servico.html">Termos de Serviço</a>
+    </nav>
+  </div>
+</footer>
+
 <script>
-var p = new URLSearchParams(location.search);
-var c = p.get('code');
-document.getElementById('codigo').textContent = c ? c : 'Nenhum código encontrado neste endereço. Volte e tente autorizar novamente.';
+(function () {
+  var estado = document.getElementById("estado");
+  var acao = document.getElementById("acao");
+  var p = new URLSearchParams(location.search);
+  var code = p.get("code");
+  var err = p.get("error");
+  var errDesc = p.get("error_description");
+  var state = p.get("state");
+  var savedState = null;
+  try { savedState = sessionStorage.getItem("drafts_oauth_state"); } catch (e) {}
+
+  function titulo(t) { return '<h1 style="font-size:23px;margin:0 0 8px">' + t + "</h1>"; }
+
+  if (err) {
+    estado.innerHTML = titulo("A autorização não foi concluída") +
+      '<div class="notice err"><strong>' + err + "</strong>" +
+      (errDesc ? "<br>" + decodeURIComponent(errDesc.replace(/\+/g, " ")) : "") + "</div>" +
+      "<p>Nenhum acesso foi concedido. Você pode tentar novamente quando quiser — a autorização só vale depois que você aprova na página do TikTok.</p>";
+    acao.innerHTML = '<a class="btn" href="entrar.html">Tentar novamente</a>';
+    return;
+  }
+
+  if (!code) {
+    estado.innerHTML = titulo("Nenhum código de autorização neste endereço") +
+      "<p>Esta página recebe o retorno da autorização do TikTok. Para conectar sua conta, comece pela página de entrada.</p>";
+    acao.innerHTML = '<a class="btn" href="entrar.html">Entrar com TikTok</a>';
+    return;
+  }
+
+  if (savedState && state && savedState !== state) {
+    estado.innerHTML = titulo("Não foi possível validar este retorno") +
+      '<div class="notice err">O código de segurança da sessão não confere. Por segurança, esta autorização foi descartada.</div>' +
+      "<p>Comece a conexão novamente pela página de entrada.</p>";
+    acao.innerHTML = '<a class="btn" href="entrar.html">Entrar com TikTok</a>';
+    return;
+  }
+
+  // Guarda o código apenas nesta sessão do navegador.
+  try {
+    sessionStorage.setItem("drafts_auth_code", code);
+    sessionStorage.setItem("drafts_auth_code_at", new Date().toISOString());
+  } catch (e) {}
+
+  estado.innerHTML = titulo("Autorização recebida ✅") +
+    "<p>Você aprovou o <strong>" + window.DRAFTS_CONFIG.APP_NAME + "</strong> na página do TikTok, e o TikTok devolveu um código de autorização para este site:</p>" +
+    '<code class="block">' + code + "</code>" +
+    "<p><strong>Como a conexão é concluída:</strong> este código é trocado pelo token de acesso no nosso servidor seguro — a chave secreta do aplicativo nunca passa pelo navegador. Com a conexão ativa, sua conta aparece identificada (nome e foto, via API do TikTok) na tela de envio.</p>" +
+    '<div class="notice warn"><strong>Ambiente de demonstração:</strong> enquanto a ativação de produção do aplicativo é concluída, a troca automática do código fica desativada neste endereço. A tela de envio mostra o fluxo completo, passo a passo, e aceita um token de acesso de teste (gerado pela autorização acima) para executar o envio de verdade contra a API do TikTok.</div>";
+  acao.innerHTML = '<a class="btn" href="app.html">Ir para a tela de envio</a>';
+})();
 </script>
 </body>
 </html>

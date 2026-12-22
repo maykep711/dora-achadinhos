@@ -4,30 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="app-icon.png">
+<link rel="stylesheet" href="style.css">
 <title>Política de Privacidade — Dora Achadinhos Drafts</title>
-<style>body{font-family:system-ui,Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#222}h1{font-size:24px}h2{font-size:17px;margin-top:28px}.data{color:#666;font-size:14px}</style>
 </head>
 <body>
-<header style="text-align:center;margin-bottom:28px"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts" style="width:72px;height:72px;border-radius:16px"><div style="font-size:19px;font-weight:700;margin-top:8px">Dora Achadinhos Drafts</div></header>
-<h1>Política de Privacidade — Dora Achadinhos Drafts</h1>
-<p class="data">Última atualização: 11 de dezembro de 2026</p>
+<main class="wrap legal">
+  <div class="legal-head"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts"><div>Dora Achadinhos Drafts</div></div>
+  <h1>Política de Privacidade</h1>
+  <p class="data">Última atualização: 22 de dezembro de 2026</p>
 
-<h2>1. Visão geral</h2>
-<p>O <strong>Dora Achadinhos Drafts</strong> é uma ferramenta de uso exclusivo da proprietária da conta <strong>Dora Achadinhos (@dora.nordestina)</strong>. Esta política explica, de forma simples, quais dados a ferramenta acessa e como eles são tratados.</p>
+  <h2>1. Quem somos e o que este documento cobre</h2>
+  <p>O <strong>Dora Achadinhos Drafts</strong> (“Drafts”, “nós”) é uma ferramenta para criadores do TikTok que envia vídeos prontos, escolhidos pelo próprio criador, para os rascunhos da conta dele no TikTok, usando a API oficial do TikTok (Login Kit e Content Posting API). Esta política explica quais dados tratamos quando você usa o Drafts, por quê, e quais são os seus direitos. Ao conectar sua conta e usar o serviço, você concorda com o tratamento descrito aqui.</p>
 
-<h2>2. Dados acessados</h2>
-<p>A ferramenta acessa a conta do TikTok da proprietária por meio de autorização oficial (OAuth), apenas com o escopo <strong>video.upload</strong> (e informações básicas do perfil, necessárias para identificar a conta autorizada). Com essa autorização, a ferramenta envia ao TikTok somente os arquivos de vídeo que a proprietária escolher enviar, para que cheguem como rascunhos na caixa de entrada do aplicativo dela.</p>
+  <h2>2. Dados que acessamos — e os que não acessamos</h2>
+  <p>Quando você autoriza o Drafts na página oficial do TikTok (OAuth), recebemos acesso apenas aos escopos aprovados por você:</p>
+  <p><strong>a) Perfil básico (<code class="inline">user.info.basic</code>):</strong> identificador da conta (open_id), nome de exibição e foto de perfil — usados para mostrar, na tela de envio, qual conta está conectada.</p>
+  <p><strong>b) Envio de vídeos (<code class="inline">video.upload</code>):</strong> os arquivos de vídeo que você escolhe enviar são transmitidos do seu navegador diretamente para o TikTok. Não mantemos cópia dos vídeos em servidores nossos.</p>
+  <p><strong>c) Registros técnicos de envio:</strong> para suporte e auditoria, registramos metadados de cada envio (identificador do envio no TikTok, nome e tamanho do arquivo, data/hora e status retornado pela API). Esses registros não incluem o conteúdo do vídeo.</p>
+  <p><strong>Não acessamos</strong> sua senha (a autenticação acontece no TikTok), suas mensagens, seus seguidores, dados de outras contas nem qualquer informação além dos escopos acima.</p>
 
-<h2>3. O que a ferramenta NÃO faz</h2>
-<p>A ferramenta não coleta dados de terceiros, não acessa dados de seguidores ou de outros usuários, não vende nem compartilha dados com ninguém, não exibe anúncios e não usa os dados para nenhuma finalidade além do envio dos vídeos da própria proprietária.</p>
+  <h2>3. Para que usamos os dados</h2>
+  <p>Usamos os dados exclusivamente para operar o serviço: identificar a conta conectada, executar os envios que você solicita, mostrar o andamento e o resultado de cada envio e prestar suporte. Não usamos os dados para publicidade, não criamos perfis de comportamento e <strong>não vendemos nem alugamos dados pessoais</strong>.</p>
 
-<h2>4. Tokens de acesso</h2>
-<p>Os tokens de acesso gerados pela autorização ficam sob guarda da proprietária, no gerenciador de senhas dela. Eles não são armazenados em servidores desta ferramenta nem compartilhados. A autorização pode ser revogada a qualquer momento nas configurações da conta do TikTok, o que invalida o acesso da ferramenta.</p>
+  <h2>4. Compartilhamento</h2>
+  <p>Os dados trafegam apenas entre você, este site e a <strong>API oficial do TikTok</strong>, que é quem recebe os vídeos e entrega os rascunhos na sua conta. Não compartilhamos dados pessoais com terceiros para fins de marketing. Podemos divulgar registros apenas se formos legalmente obrigados (ordem judicial ou exigência legal aplicável).</p>
 
-<h2>5. Registros locais</h2>
-<p>A ferramenta mantém apenas um registro técnico local dos envios (identificador do envio, nome e tamanho do arquivo e status), sem dados pessoais de terceiros.</p>
+  <h2>5. Tokens de acesso e segurança</h2>
+  <p>A autorização gera tokens de acesso do TikTok. A troca do código de autorização por tokens é feita em servidor seguro, e a chave secreta do aplicativo nunca é exposta no navegador. Tokens não são exibidos publicamente nem compartilhados. Você pode <strong>revogar o acesso do Drafts a qualquer momento</strong> nas configurações da sua conta do TikTok (Aplicativos autorizados); a revogação invalida os tokens imediatamente.</p>
 
-<h2>6. Alterações</h2>
-<p>Esta política pode ser atualizada; a data no topo desta página indica a versão vigente.</p>
+  <h2>6. Retenção</h2>
+  <p>Os registros técnicos de envio são mantidos apenas pelo tempo necessário para suporte e segurança do serviço. Ao revogar o acesso ou solicitar a exclusão, removemos os registros associados à sua conta, ressalvadas as obrigações legais de guarda.</p>
+
+  <h2>7. Seus direitos (LGPD)</h2>
+  <p>Como titular dos dados, você tem direito a: confirmar a existência de tratamento; acessar os dados que mantemos sobre você; corrigir dados incompletos ou inexatos; solicitar a exclusão dos registros associados à sua conta; e revogar o consentimento (via revogação do acesso no TikTok, descrita na seção 5). Para exercer qualquer direito, use o canal de contato da seção 8.</p>
+
+  <h2>8. Contato</h2>
+  <p>Solicitações sobre privacidade e dados pessoais podem ser enviadas ao responsável pelo Dora Achadinhos Drafts pelo canal de contato oficial do aplicativo, indicado na página do app no portal TikTok for Developers e neste site. Responderemos em prazo razoável.</p>
+
+  <h2>9. Alterações desta política</h2>
+  <p>Se esta política mudar, publicaremos a nova versão nesta página, com a data atualizada no topo. Mudanças relevantes no tratamento de dados serão destacadas no site.</p>
+
+  <p style="margin-top:32px"><a href="index.html">← Voltar ao Dora Achadinhos Drafts</a> · <a href="termos-de-servico.html">Termos de Serviço</a></p>
+</main>
 </body>
 </html>

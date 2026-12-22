@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — Dora Achadinhos Drafts</title>
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">Dora Achadinhos Drafts</a>
+    <nav><a href="index.html">Início</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="panel" style="max-width:560px;margin:36px auto">
+    <div style="text-align:center">
+      <img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts" style="width:72px;height:72px;border-radius:16px">
+      <h1 style="font-size:24px;margin:12px 0 6px">Conecte sua conta do TikTok</h1>
+      <p style="color:var(--muted);margin:0">Você será levado à página oficial do TikTok para autorizar. Nada é digitado neste site — nem sua senha.</p>
+    </div>
+
+    <h2 style="font-size:16px;margin:24px 0 4px">O que você está autorizando</h2>
+    <ol class="steps">
+      <li><strong>Ver seu perfil básico</strong> (<code class="inline">user.info.basic</code>) — nome e foto da conta, para mostrar que a conexão é sua.</li>
+      <li><strong>Enviar vídeos como rascunho</strong> (<code class="inline">video.upload</code>) — os arquivos que você escolher sobem para a caixa de entrada da sua conta, como rascunhos.</li>
+    </ol>
+    <p style="color:var(--muted);font-size:14px">Só isso. O aplicativo <strong>não publica</strong>, não lê suas mensagens e não acessa dados de outras pessoas. A autorização pode ser revogada a qualquer momento nas configurações da sua conta do TikTok.</p>
+
+    <div id="aviso-config" class="notice warn" style="display:none">
+      <strong>Configuração em andamento:</strong> a conexão com o TikTok está sendo ativada neste endereço. Assim que a ativação for concluída, este botão leva você direto à autorização oficial.
+    </div>
+
+    <div style="text-align:center;margin-top:20px">
+      <button id="btn-entrar" class="btn" type="button">Continuar com o TikTok</button>
+      <p style="font-size:13px;color:var(--muted)">Ao continuar, você concorda com os <a href="termos-de-servico.html">Termos de Serviço</a> e a <a href="politica-de-privacidade.html">Política de Privacidade</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Dora Achadinhos Drafts</span>
+    <nav>
+      <a href="politica-de-privacidade.html">Política de Privacidade</a>
+      <a href="termos-de-servico.html">Termos de Serviço</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById("btn-entrar");
+  if (!window.DRAFTS_CONFIG.isConfigured()) {
+    document.getElementById("aviso-config").style.display = "block";
+  }
+  btn.addEventListener("click", function () {
+    if (!window.DRAFTS_CONFIG.isConfigured()) {
+      document.getElementById("aviso-config").style.display = "block";
+      document.getElementById("aviso-config").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    // Login Kit oficial do TikTok (OAuth 2.0): a autorização acontece
+    // na página do TikTok e retorna para a nossa página de callback.
+    window.location.href = window.DRAFTS_CONFIG.buildAuthorizeUrl();
+  });
+})();
+</script>
+</body>
+</html>

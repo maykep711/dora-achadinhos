@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviar rascunho — Dora Achadinhos Drafts</title>
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">Dora Achadinhos Drafts</a>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="entrar.html">Reconectar</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h1 style="font-size:26px;margin:28px 0 4px">Enviar vídeo como rascunho</h1>
+  <p style="color:var(--muted);margin:0 0 8px">O vídeo vai para a caixa de entrada da sua conta do TikTok como rascunho. Você revisa e publica no aplicativo — nada é publicado automaticamente.</p>
+
+  <!-- CONEXÃO -->
+  <div class="panel" id="painel-conexao">
+    <h2>1 · Sua conexão com o TikTok</h2>
+    <div id="perfil"></div>
+    <div id="sem-token">
+      <p style="color:var(--muted)">Em produção, esta tela reconhece sua conta automaticamente assim que a autorização do TikTok é concluída. Neste ambiente de demonstração, a identificação usa um <strong>token de acesso de teste</strong>: ele é gerado quando você autoriza o aplicativo (página de entrada) e troca o código recebido no nosso servidor seguro.</p>
+      <label class="field" for="token">Token de acesso de teste</label>
+      <input type="text" id="token" placeholder="act.…" autocomplete="off" spellcheck="false">
+      <p style="font-size:13px;color:var(--muted)">O token fica só nesta sessão do navegador (memória da aba) e é enviado apenas para a API oficial do TikTok. Ele expira em poucas horas; gere outro repetindo a autorização.</p>
+      <button class="btn small" id="btn-conectar" type="button">Identificar minha conta</button>
+      <span id="conexao-status" style="margin-left:10px;font-size:14px"></span>
+    </div>
+  </div>
+
+  <!-- ENVIO -->
+  <div class="panel" id="painel-envio">
+    <h2>2 · Vídeo e legenda</h2>
+    <label class="field" for="arquivo">Arquivo de vídeo (MP4, MOV ou WebM · até 10 min no fluxo de rascunhos)</label>
+    <input type="file" id="arquivo" accept="video/mp4,video/quicktime,video/webm,video/*">
+    <div id="arquivo-info" style="font-size:14px;color:var(--muted);margin-top:6px"></div>
+
+    <label class="field" for="legenda">Legenda do vídeo</label>
+    <textarea id="legenda" maxlength="2200" placeholder="Escreva a legenda que acompanha o vídeo…"></textarea>
+    <div class="counter"><span id="contador">0</span>/2200</div>
+    <div class="notice warn" style="margin-top:8px"><strong>Como a legenda funciona no fluxo de rascunhos:</strong> pela Content Posting API, o que chega ao TikTok é o arquivo de vídeo, entregue como rascunho na sua caixa de entrada. A legenda é aplicada por você no aplicativo, ao concluir o rascunho — por isso ela fica salva aqui, pronta para copiar com um toque. <button class="btn ghost small" id="btn-copiar" type="button" style="margin-left:8px">Copiar legenda</button></div>
+
+    <h2 style="font-size:17px;margin:22px 0 4px">O que acontece quando você toca em “Enviar”</h2>
+    <ol class="steps" id="passos">
+      <li data-passo="init">O site pede à API do TikTok a abertura do envio (<code class="inline">POST /post/publish/inbox/video/init/</code>) e recebe um endereço de upload temporário.</li>
+      <li data-passo="upload">O arquivo é enviado para esse endereço, em partes, na ordem.</li>
+      <li data-passo="status">O site acompanha o processamento até o TikTok confirmar: <strong>rascunho entregue na sua caixa de entrada</strong> (<code class="inline">SEND_TO_USER_INBOX</code>).</li>
+      <li data-passo="app">Você abre o TikTok no celular, toca na notificação e finaliza o rascunho (legenda, capa, marcações) antes de publicar.</li>
+    </ol>
+
+    <button class="btn" id="btn-enviar" type="button">Enviar como rascunho</button>
+    <div class="progress" id="progresso" style="display:none"><div></div></div>
+    <div class="log" id="log" style="display:none"></div>
+    <div id="resultado"></div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Dora Achadinhos Drafts</span>
+    <nav>
+      <a href="politica-de-privacidade.html">Política de Privacidade</a>
+      <a href="termos-de-servico.html">Termos de Serviço</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var C = window.DRAFTS_CONFIG;
+  var $ = function (id) { return document.getElementById(id); };
+  var tokenInput = $("token"), logEl = $("log"), bar = $("progresso"), barFill = bar.querySelector("div");
+
+  function token() { try { return sessionStorage.getItem("drafts_access_token") || tokenInput.value.trim(); } catch (e) { return tokenInput.value.trim(); } }
+  function log(msg) { logEl.style.display = "block"; logEl.textContent += (logEl.textContent ? "\n" : "") + msg; logEl.scrollTop = logEl.scrollHeight; }
+  function marcar(passo, classe) { var li = document.querySelector('[data-passo="' + passo + '"]'); if (li) li.className = classe; }
+  function progresso(pct) { bar.style.display = "block"; barFill.style.width = pct + "%"; }
+
+  // Código de autorização recebido no callback (se houver)
+  try {
+    var code = sessionStorage.getItem("drafts_auth_code");
+    if (code) log("Código de autorização presente nesta sessão (recebido em " + (sessionStorage.getItem("drafts_auth_code_at") || "") + ").");
+  } catch (e) {}
+
+  // ---------- Identificação da conta (API real) ----------
+  $("btn-conectar").addEventListener("click", function () {
+    var t = tokenInput.value.trim();
+    var status = $("conexao-status");
+    if (!t) { status.textContent = "Cole um token de acesso de teste para identificar a conta."; return; }
+    try { sessionStorage.setItem("drafts_access_token", t); } catch (e) {}
+    status.textContent = "Consultando a API do TikTok…";
+    fetch(C.API_BASE + "/user/info/?fields=open_id,display_name,avatar_url", {
+      headers: { "Authorization": "Bearer " + t }
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.data && j.data.display_name) {
+        status.textContent = "";
+        $("perfil").innerHTML =
+          '<div class="profile">' +
+          (j.data.avatar_url ? '<img src="' + j.data.avatar_url + '" alt="Foto da conta">' : "") +
+          '<div><div class="who">Conectado como ' + j.data.display_name + "</div>" +
+          '<div class="sub">Conta identificada via API oficial do TikTok (open_id ' + (j.data.open_id || "") + ")</div></div></div>";
+        $("sem-token").style.display = "none";
+      } else {
+        status.textContent = "A API respondeu: " + JSON.stringify(j && j.error ? j.error : j);
+      }
+    }).catch(function (e) { status.textContent = "Falha de rede ao consultar a API: " + e.message; });
+  });
+
+  // ---------- Arquivo e legenda ----------
+  var arquivoEl = $("arquivo");
+  arquivoEl.addEventListener("change", function () {
+    var f = arquivoEl.files[0];
+    $("arquivo-info").textContent = f ? (f.name + " · " + (f.size / 1048576).toFixed(2) + " MB · " + (f.type || "tipo desconhecido")) : "";
+  });
+  $("legenda").addEventListener("input", function () { $("contador").textContent = $("legenda").value.length; });
+  $("btn-copiar").addEventListener("click", function () {
+    var txt = $("legenda").value;
+    if (navigator.clipboard && txt) navigator.clipboard.writeText(txt);
+    this.textContent = "Legenda copiada";
+    var b = this; setTimeout(function () { b.textContent = "Copiar legenda"; }, 2000);
+  });
+
+  // ---------- Plano de partes (regras oficiais do TikTok) ----------
+  function plano(file) {
+    var size = file.size, CH = 64 * 1024 * 1024;
+    if (size <= CH) return { chunkSize: size, total: 1 };
+    var total = Math.floor(size / CH);
+    return { chunkSize: CH, total: total };
+  }
+
+  // ---------- Envio (Content Posting API — fluxo caixa de entrada) ----------
+  $("btn-enviar").addEventListener("click", function () {
+    var f = arquivoEl.files[0];
+    var resultado = $("resultado");
+    resultado.innerHTML = "";
+    ["init", "upload", "status"].forEach(function (p) { marcar(p, ""); });
+
+    if (!f) { resultado.innerHTML = '<div class="notice err">Escolha um arquivo de vídeo primeiro.</div>'; return; }
+    var t = token();
+    if (!t) {
+      resultado.innerHTML = '<div class="notice warn"><strong>Falta a conexão ativa.</strong> O envio de verdade precisa do token de acesso da conta conectada (passo 1). Sem ele, esta tela não simula resultado: o fluxo é exatamente o descrito nos passos acima, executado contra a API oficial assim que a conta está conectada.</div>';
+      return;
+    }
+
+    var btn = $("btn-enviar"); btn.disabled = true;
+    var pl = plano(f);
+    log("Arquivo: " + f.name + " (" + f.size + " bytes) · partes: " + pl.total + " × " + pl.chunkSize + " bytes");
+    log("Passo 1 · Abrindo o envio na API do TikTok…");
+
+    fetch(C.API_BASE + "/post/publish/inbox/video/init/", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + t, "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ source_info: { source: "FILE_UPLOAD", video_size: f.size, chunk_size: pl.chunkSize, total_chunk_count: pl.total } })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.data || !j.data.upload_url) {
+        marcar("init", "fail");
+        log("A API recusou a abertura do envio: " + JSON.stringify(j && j.error ? j.error : j));
+        resultado.innerHTML = '<div class="notice err"><strong>O TikTok não abriu o envio.</strong> A resposta da API está registrada no log acima — em geral é token expirado, escopo <code class="inline">video.upload</code> não aprovado para o aplicativo, ou o limite de 5 rascunhos pendentes em 24h já atingido.</div>';
+        btn.disabled = false; return;
+      }
+      marcar("init", "done");
+      var publishId = j.data.publish_id, uploadUrl = j.data.upload_url;
+      log("Envio aberto · publish_id " + publishId);
+      log("Passo 2 · Enviando o arquivo em " + pl.total + " parte(s)…");
+      progresso(5);
+
+      var idx = 0;
+      function proxima() {
+        if (idx >= pl.total) { acompanhar(publishId, btn); return; }
+        var start = idx * pl.chunkSize;
+        var end = (idx === pl.total - 1) ? f.size - 1 : start + pl.chunkSize - 1;
+        var parte = f.slice(start, end + 1);
+        fetch(uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": f.type || "video/mp4", "Content-Length": String(parte.size), "Content-Range": "bytes " + start + "-" + end + "/" + f.size }
+        }).then(function (r) {
+          if (r.status !== 200 && r.status !== 201 && r.status !== 206) throw new Error("HTTP " + r.status);
+          idx++;
+          progresso(5 + Math.round(80 * idx / pl.total));
+          log("Parte " + idx + "/" + pl.total + " enviada (bytes " + start + "–" + end + ").");
+          proxima();
+        }).catch(function (e) {
+          marcar("upload", "fail");
+          log("Falha ao enviar a parte " + (idx + 1) + ": " + e.message);
+          resultado.innerHTML = '<div class="notice err"><strong>O upload parou no meio.</strong> Veja o log acima. Nenhum rascunho foi criado.</div>';
+          btn.disabled = false;
+        });
+      }
+      proxima();
+    }).catch(function (e) {
+      marcar("init", "fail");
+      log("Falha de rede na abertura do envio: " + e.message);
+      btn.disabled = false;
+    });
+
+    function acompanhar(publishId, btn) {
+      marcar("upload", "done");
+      log("Passo 3 · Acompanhando o processamento no TikTok…");
+      var tentativas = 0;
+      (function poll() {
+        tentativas++;
+        fetch(C.API_BASE + "/post/publish/status/fetch/", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + t, "Content-Type": "application/json; charset=UTF-8" },
+          body: JSON.stringify({ publish_id: publishId })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          var st = j && j.data ? j.data.status : null;
+          log("Status (" + tentativas + "): " + (st || JSON.stringify(j && j.error ? j.error : j)));
+          if (st === "SEND_TO_USER_INBOX") {
+            marcar("status", "done"); progresso(100);
+            resultado.innerHTML = '<div class="notice ok"><strong>Rascunho entregue ✅</strong> Abra o TikTok no celular: a notificação do rascunho está na sua caixa de entrada. Toque nela, cole a legenda salva aqui e finalize a publicação no seu ritmo.</div>';
+            btn.disabled = false;
+          } else if (st === "FAILED") {
+            marcar("status", "fail");
+            resultado.innerHTML = '<div class="notice err"><strong>O TikTok marcou o envio como falho.</strong> Motivo registrado no log acima (' + ((j.data && j.data.fail_reason) || "sem detalhe") + ').</div>';
+            btn.disabled = false;
+          } else if (tentativas >= 24) {
+            resultado.innerHTML = '<div class="notice warn">O TikTok ainda está processando. O rascunho aparece na caixa de entrada da sua conta quando o processamento termina — confira no aplicativo em alguns minutos.</div>';
+            btn.disabled = false;
+          } else { setTimeout(poll, 5000); }
+        }).catch(function (e) { log("Falha ao consultar o status: " + e.message); if (tentativas < 24) setTimeout(poll, 5000); else btn.disabled = false; });
+      })();
+    }
+  });
+})();
+</script>
+</body>
+</html>
