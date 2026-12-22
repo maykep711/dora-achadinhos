@@ -8,113 +8,263 @@
 <link rel="icon" type="image/png" href="app-icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="landing">
 
 <header class="site-header">
-  <div class="wrap">
+  <div class="wrap-wide">
     <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">Dora Achadinhos Drafts</a>
     <nav>
       <a href="#como-funciona">Como funciona</a>
+      <a href="#recursos">Recursos</a>
       <a href="#pra-quem">Pra quem é</a>
-      <a href="entrar.html" class="btn small">Entrar com TikTok</a>
+      <a href="#faq">FAQ</a>
+      <a href="entrar.html" class="btn cta small">Entrar com TikTok</a>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<main>
 
-  <div class="hero">
-    <img class="appicon" src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">
-    <h1>Vídeo pronto no computador.<br>Rascunho esperando no seu TikTok.</h1>
-    <p class="lead">O <strong>Dora Achadinhos Drafts</strong> envia os vídeos que você já editou direto para os rascunhos da sua conta do TikTok, usando a API oficial. Você abre o aplicativo, revisa, legenda e publica quando quiser — <strong>nada é publicado automaticamente</strong>.</p>
-    <a class="btn" href="entrar.html">Entrar com TikTok</a>
-    <p class="fineprint">Conexão oficial e segura (OAuth do TikTok). Você pode revogar o acesso a qualquer momento nas configurações da sua conta.</p>
+  <!-- ============ HERÓI ============ -->
+  <div class="hero-band">
+    <div class="wrap-wide hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><img src="app-icon.png" alt=""> Ferramenta para criadores do TikTok</span>
+        <h1>Seus vídeos prontos, <span class="grad">direto nos rascunhos</span> do seu TikTok</h1>
+        <p class="lead">Você edita no computador, em tela grande. O <strong>Dora Achadinhos Drafts</strong> entrega o vídeo pronto na caixa de entrada da sua conta, como rascunho, pela API oficial do TikTok. Você abre o aplicativo, revisa, legenda e publica quando quiser — <strong>nada é publicado automaticamente</strong>.</p>
+        <div class="hero-actions">
+          <a class="btn cta big" href="entrar.html">Entrar com TikTok</a>
+          <a class="btn ghost big" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <ul class="trust-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Conexão oficial (OAuth do TikTok)</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Nada é publicado sem você</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Acesso revogável a qualquer momento</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="ph-top"><span class="ph-back">‹</span><span class="ph-title">Caixa de entrada</span><span class="ph-dot"></span></div>
+            <div class="ph-notif">
+              <img src="app-icon.png" alt="">
+              <div class="ph-notif-txt">
+                <strong>Dora Achadinhos Drafts</strong>
+                <span>Seu rascunho chegou: <b>video-produto-final.mp4</b> — toque para revisar.</span>
+              </div>
+              <span class="ph-time">agora</span>
+            </div>
+            <div class="ph-video">
+              <span class="ph-play">▶</span>
+              <span class="ph-dur">0:15</span>
+              <span class="ph-badge">Rascunho</span>
+            </div>
+            <div class="ph-caption">
+              <span class="ph-line w80"></span>
+              <span class="ph-line w55"></span>
+            </div>
+            <div class="ph-actions">
+              <span class="ph-btn ghost">Descartar</span>
+              <span class="ph-btn solid">Publicar</span>
+            </div>
+            <p class="ph-note">O rascunho espera por você. Quem publica é você.</p>
+          </div>
+        </div>
+        <div class="float-chip chip-1">✓ Rascunho entregue</div>
+        <div class="float-chip chip-2">Sem cabo · sem mensageiro</div>
+      </div>
+    </div>
   </div>
 
-  <section id="como-funciona">
-    <h2 class="sec">Como funciona</h2>
-    <p class="secsub">Três passos, sem cabo, sem baixar e reenviar arquivo pelo celular.</p>
-    <div class="cards">
-      <div class="card">
-        <span class="num">1</span>
-        <h3>Conecte sua conta</h3>
-        <p>Toque em “Entrar com TikTok” e autorize o aplicativo na página oficial do TikTok. É a sua conta, a sua autorização — e ela pode ser desfeita quando você quiser.</p>
-      </div>
-      <div class="card">
-        <span class="num">2</span>
-        <h3>Envie o vídeo pronto</h3>
-        <p>Escolha o arquivo do vídeo já editado e envie. Ele viaja pela Content Posting API oficial do TikTok direto para a sua caixa de entrada, como rascunho.</p>
-      </div>
-      <div class="card">
-        <span class="num">3</span>
-        <h3>Finalize no aplicativo</h3>
-        <p>Abra o TikTok no celular: o rascunho está lá esperando. Revise, ajuste a legenda, a capa e as marcações — e publique na hora que fizer sentido pra você.</p>
-      </div>
+  <!-- ============ FAIXA TÉCNICA ============ -->
+  <div class="tech-strip">
+    <div class="wrap-wide">
+      <span>Construído sobre as APIs oficiais do TikTok</span>
+      <span class="tech-dot">•</span><span>Login Kit (OAuth 2.0)</span>
+      <span class="tech-dot">•</span><span>Content Posting API</span>
+      <span class="tech-dot">•</span><span>Entrega como rascunho na caixa de entrada</span>
     </div>
-  </section>
+  </div>
 
-  <section id="pra-quem">
-    <h2 class="sec">Pra quem é</h2>
-    <p class="secsub">Criadores que editam no computador e publicam pelo celular.</p>
-    <div class="cards">
-      <div class="card">
-        <h3>Criadores de conteúdo</h3>
-        <p>Você edita no seu editor favorito, em tela grande, e não quer perder tempo (nem qualidade) passando arquivo de um aparelho pro outro.</p>
+  <div class="wrap-wide">
+
+    <!-- ============ O PRODUTO ============ -->
+    <section id="produto">
+      <h2 class="sec center">Do computador pro celular, sem fricção</h2>
+      <p class="secsub center">É assim que a tela de envio trabalha — e onde o seu vídeo aparece segundos depois.</p>
+      <div class="tour">
+        <div class="browser" aria-hidden="true">
+          <div class="browser-bar">
+            <span class="b-dot r"></span><span class="b-dot y"></span><span class="b-dot g"></span>
+            <span class="b-url">🔒 maykep711.github.io/dora-achadinhos/app.html</span>
+          </div>
+          <div class="browser-body">
+            <div class="bw-profile">
+              <span class="bw-avatar"></span>
+              <div><strong>Conta conectada</strong><span>via API oficial do TikTok</span></div>
+              <span class="bw-chip ok">Conectado</span>
+            </div>
+            <div class="bw-drop">
+              <strong>video-produto-final.mp4</strong>
+              <span>MP4 · 18,4 MB · pronto para enviar</span>
+            </div>
+            <div class="bw-progress"><div style="width:100%"></div></div>
+            <div class="bw-status">✓ Rascunho entregue na sua caixa de entrada</div>
+          </div>
+        </div>
+        <div class="tour-arrow" aria-hidden="true">➜</div>
+        <div class="tour-caption">
+          <h3>Você envia. O TikTok entrega. Você publica.</h3>
+          <p>O arquivo sai do seu navegador direto para o TikTok pelo canal oficial — sem passar por aplicativo de mensagem, sem cabo e sem perder qualidade. No celular, o rascunho chega como notificação na caixa de entrada, pronto pra sua revisão final.</p>
+          <a class="btn cta" href="entrar.html">Começar agora</a>
+        </div>
       </div>
-      <div class="card">
-        <h3>Vendedores do TikTok Shop</h3>
-        <p>Quem produz vídeos de produto em lote organiza a semana no computador e deixa os rascunhos prontos no aplicativo, um a um, pra publicar no ritmo da loja.</p>
+    </section>
+
+    <!-- ============ COMO FUNCIONA ============ -->
+    <section id="como-funciona">
+      <h2 class="sec center">Como funciona</h2>
+      <p class="secsub center">Três passos, sem cabo, sem baixar e reenviar arquivo pelo celular.</p>
+      <div class="steps-row">
+        <div class="step-card">
+          <span class="num">1</span>
+          <h3>Conecte sua conta</h3>
+          <p>Toque em “Entrar com TikTok” e autorize o aplicativo na página oficial do TikTok. É a sua conta, a sua autorização — e ela pode ser desfeita quando você quiser.</p>
+        </div>
+        <div class="step-card">
+          <span class="num">2</span>
+          <h3>Envie o vídeo pronto</h3>
+          <p>Escolha o arquivo do vídeo já editado e envie. Ele viaja pela Content Posting API oficial do TikTok direto para a sua caixa de entrada, como rascunho.</p>
+        </div>
+        <div class="step-card">
+          <span class="num">3</span>
+          <h3>Finalize no aplicativo</h3>
+          <p>Abra o TikTok no celular: o rascunho está lá esperando. Revise, ajuste a legenda, a capa e as marcações — e publique na hora que fizer sentido pra você.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Quem decide a própria publicação</h3>
-        <p>A ferramenta nunca posta por você. O rascunho é um rascunho: a revisão final e o toque em “publicar” são sempre seus, dentro do aplicativo.</p>
+    </section>
+
+    <!-- ============ RECURSOS ============ -->
+    <section id="recursos">
+      <h2 class="sec center">Recursos</h2>
+      <p class="secsub center">Feito para a rotina real de quem cria conteúdo toda semana.</p>
+      <div class="features">
+        <div class="feature">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
+          <h3>Direto pra caixa de rascunhos</h3>
+          <p>O vídeo chega como rascunho na caixa de entrada da sua conta — o mesmo lugar onde o TikTok guarda o que ainda não foi ao ar.</p>
+        </div>
+        <div class="feature">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg></span>
+          <h3>Legenda preparada</h3>
+          <p>Escreva a legenda na tela de envio e copie com um toque ao concluir o rascunho no aplicativo — sem redigitar no celular.</p>
+        </div>
+        <div class="feature">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+          <h3>Sem compressão de mensageiro</h3>
+          <p>O vídeo vai do seu computador para o TikTok pelo canal oficial, sem passar por aplicativos de mensagem que reduzem a qualidade.</p>
+        </div>
+        <div class="feature">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h3>Permissões mínimas, revogáveis</h3>
+          <p>Só o necessário: perfil básico e envio de vídeos. Sem senha digitada aqui, e o acesso pode ser revogado a qualquer momento na sua conta do TikTok.</p>
+        </div>
+        <div class="feature">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></span>
+          <h3>Você publica — sempre</h3>
+          <p>A ferramenta nunca posta por você. O rascunho é um rascunho: a revisão final e o toque em “publicar” são seus, dentro do aplicativo.</p>
+        </div>
+        <div class="feature">
+          <span class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <h3>Feito pra produção em lote</h3>
+          <p>Produza e envie a semana inteira de uma vez e publique um a um, no seu ritmo — até 5 rascunhos pendentes por conta em 24 horas, regra do próprio TikTok.</p>
+        </div>
       </div>
+    </section>
+
+    <!-- ============ PRA QUEM É ============ -->
+    <section id="pra-quem">
+      <h2 class="sec center">Pra quem é</h2>
+      <p class="secsub center">Criadores que editam no computador e publicam pelo celular.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Criadores de conteúdo</h3>
+          <p>Você edita no seu editor favorito, em tela grande, e não quer perder tempo (nem qualidade) passando arquivo de um aparelho pro outro.</p>
+        </div>
+        <div class="card">
+          <h3>Vendedores do TikTok Shop</h3>
+          <p>Quem produz vídeos de produto em lote organiza a semana no computador e deixa os rascunhos prontos no aplicativo, um a um, pra publicar no ritmo da loja.</p>
+        </div>
+        <div class="card">
+          <h3>Quem decide a própria publicação</h3>
+          <p>A ferramenta nunca posta por você. O rascunho é um rascunho: a revisão final e o toque em “publicar” são sempre seus, dentro do aplicativo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="faq" id="faq">
+      <h2 class="sec center">Perguntas frequentes</h2>
+      <p class="secsub center">O essencial, sem letra miúda.</p>
+      <div class="faq-list">
+        <details>
+          <summary>O aplicativo publica vídeos sozinho?</summary>
+          <p>Não. O Dora Achadinhos Drafts só entrega o vídeo como <strong>rascunho</strong> na sua conta. Quem revisa e publica é você, manualmente, dentro do aplicativo do TikTok.</p>
+        </details>
+        <details>
+          <summary>É seguro conectar minha conta?</summary>
+          <p>A conexão usa o login oficial do TikTok (OAuth/Login Kit): você autoriza na página do próprio TikTok, sem digitar sua senha aqui. O acesso pode ser revogado a qualquer momento em Configurações → Segurança → Aplicativos autorizados, na sua conta do TikTok.</p>
+        </details>
+        <details>
+          <summary>Quais vídeos posso enviar?</summary>
+          <p>Vídeos prontos em MP4, MOV ou WebM, de até 10 minutos no fluxo de rascunhos. A legenda final, a capa e as marcações você aplica no aplicativo, ao concluir o rascunho.</p>
+        </details>
+        <details>
+          <summary>Existe algum limite de envios?</summary>
+          <p>Sim, é uma regra do próprio TikTok: até 5 envios pendentes por conta em uma janela de 24 horas. Depois que você publica ou descarta um rascunho, abre espaço para o próximo.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ CTA FINAL ============ -->
+  <div class="cta-band">
+    <div class="wrap-wide">
+      <img class="appicon" src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">
+      <h2>Seu próximo vídeo já está editado.<br>Só falta ele chegar no seu TikTok.</h2>
+      <a class="btn light big" href="entrar.html">Entrar com TikTok</a>
+      <p class="fineprint">Ao continuar, você concorda com os <a href="termos-de-servico.html">Termos de Serviço</a> e a <a href="politica-de-privacidade.html">Política de Privacidade</a>.</p>
     </div>
-  </section>
-
-  <section>
-    <h2 class="sec">Por que usar</h2>
-    <div class="cards">
-      <div class="card"><h3>Sem compressão de mensageiro</h3><p>O vídeo vai do seu computador para o TikTok pelo canal oficial, sem passar por aplicativos de mensagem que reduzem a qualidade.</p></div>
-      <div class="card"><h3>Sua conta, suas regras</h3><p>A autorização usa apenas as permissões necessárias (perfil básico e envio de vídeos) e pode ser revogada a qualquer momento.</p></div>
-      <div class="card"><h3>Feito pra rotina de quem cria</h3><p>Produza em lote, envie em lote e publique um a um, no seu ritmo — o TikTok permite até 5 rascunhos pendentes por conta em 24 horas.</p></div>
-    </div>
-  </section>
-
-  <section class="faq">
-    <h2 class="sec">Perguntas frequentes</h2>
-    <details>
-      <summary>O aplicativo publica vídeos sozinho?</summary>
-      <p>Não. O Dora Achadinhos Drafts só entrega o vídeo como <strong>rascunho</strong> na sua conta. Quem revisa e publica é você, manualmente, dentro do aplicativo do TikTok.</p>
-    </details>
-    <details>
-      <summary>É seguro conectar minha conta?</summary>
-      <p>A conexão usa o login oficial do TikTok (OAuth/Login Kit): você autoriza na página do próprio TikTok, sem digitar sua senha aqui. O acesso pode ser revogado a qualquer momento em Configurações → Segurança → Aplicativos autorizados, na sua conta do TikTok.</p>
-    </details>
-    <details>
-      <summary>Quais vídeos posso enviar?</summary>
-      <p>Vídeos prontos em MP4, MOV ou WebM, de até 10 minutos no fluxo de rascunhos. A legenda final, a capa e as marcações você aplica no aplicativo, ao concluir o rascunho.</p>
-    </details>
-    <details>
-      <summary>Existe algum limite de envios?</summary>
-      <p>Sim, é uma regra do próprio TikTok: até 5 envios pendentes por conta em uma janela de 24 horas. Depois que você publica ou descarta um rascunho, abre espaço para o próximo.</p>
-    </details>
-  </section>
-
-  <div class="hero" style="padding-top:30px">
-    <a class="btn" href="entrar.html">Entrar com TikTok</a>
-    <p class="fineprint">Ao continuar, você concorda com os <a href="termos-de-servico.html">Termos de Serviço</a> e a <a href="politica-de-privacidade.html">Política de Privacidade</a>.</p>
   </div>
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© 2026 Dora Achadinhos Drafts — ferramenta para criadores do TikTok.</span>
-    <nav>
-      <a href="politica-de-privacidade.html">Política de Privacidade</a>
-      <a href="termos-de-servico.html">Termos de Serviço</a>
-    </nav>
+<footer class="site-footer">
+  <div class="wrap-wide">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Dora Achadinhos Drafts">Dora Achadinhos Drafts</a>
+        <p>Ferramenta para criadores do TikTok enviarem vídeos prontos do computador direto para os rascunhos da própria conta — com revisão e publicação sempre manuais.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produto</h4>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#recursos">Recursos</a>
+        <a href="entrar.html">Entrar com TikTok</a>
+        <a href="app.html">Tela de envio</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="politica-de-privacidade.html">Política de Privacidade</a>
+        <a href="termos-de-servico.html">Termos de Serviço</a>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 Dora Achadinhos Drafts. Todos os direitos reservados.</span>
+      <span class="footer-note">Produto independente, construído sobre as APIs oficiais do TikTok. TikTok é uma marca de seus respectivos proprietários.</span>
+    </div>
   </div>
 </footer>
 
