@@ -26,7 +26,7 @@ window.DRAFTS_CONFIG = {
   CLIENT_KEY: "COLE_AQUI_O_CLIENT_KEY_DO_APP",
 
   // ↓↓↓ ÚNICA LINHA A MUDAR QUANDO O DOMÍNIO PRÓPRIO ENTRAR ↓↓↓
-  REDIRECT_URI: "https://maykep711.github.io/dora-achadinhos/callback.html",
+  REDIRECT_URI: "https://draftly.best/callback.html",
 
   // Escopos solicitados no login (Login Kit + Content Posting API)
   SCOPES: "user.info.basic,video.upload",
