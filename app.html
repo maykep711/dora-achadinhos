@@ -30,10 +30,10 @@
     <h2>1 · Sua conexão com o TikTok</h2>
     <div id="perfil"></div>
     <div id="sem-token">
-      <p style="color:var(--muted)">Em produção, esta tela reconhece sua conta automaticamente assim que a autorização do TikTok é concluída. Neste ambiente de demonstração, a identificação usa um <strong>token de acesso de teste</strong>: ele é gerado quando você autoriza o aplicativo (página de entrada) e troca o código recebido no nosso servidor seguro.</p>
-      <label class="field" for="token">Token de acesso de teste</label>
+      <p style="color:var(--muted)">Quando você conclui a autorização do TikTok (página de entrada), a troca do código por tokens acontece no nosso servidor seguro e a sua conta aparece identificada aqui automaticamente. Se a conexão automática não estiver ativa nesta sessão, cole um token de acesso válido abaixo para identificar a conta manualmente.</p>
+      <label class="field" for="token">Token de acesso (manual)</label>
       <input type="text" id="token" placeholder="act.…" autocomplete="off" spellcheck="false">
-      <p style="font-size:13px;color:var(--muted)">O token fica só nesta sessão do navegador (memória da aba) e é enviado apenas para a API oficial do TikTok. Ele expira em poucas horas; gere outro repetindo a autorização.</p>
+      <p style="font-size:13px;color:var(--muted)">O token fica só nesta sessão do navegador (memória da aba) e é enviado apenas para a API oficial do TikTok e para o nosso servidor de conexão. Ele expira em poucas horas; com um refresh token nesta sessão, o site renova sozinho ao expirar.</p>
       <button class="btn small" id="btn-conectar" type="button">Identificar minha conta</button>
       <span id="conexao-status" style="margin-left:10px;font-size:14px"></span>
     </div>
@@ -95,13 +95,10 @@
   } catch (e) {}
 
   // ---------- Identificação da conta (API real) ----------
-  $("btn-conectar").addEventListener("click", function () {
-    var t = tokenInput.value.trim();
+  function identificar(t) {
     var status = $("conexao-status");
-    if (!t) { status.textContent = "Cole um token de acesso de teste para identificar a conta."; return; }
-    try { sessionStorage.setItem("drafts_access_token", t); } catch (e) {}
     status.textContent = "Consultando a API do TikTok…";
-    fetch(C.API_BASE + "/user/info/?fields=open_id,display_name,avatar_url", {
+    return fetch(C.API_BASE + "/user/info/?fields=open_id,display_name,avatar_url", {
       headers: { "Authorization": "Bearer " + t }
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.data && j.data.display_name) {
@@ -112,11 +109,48 @@
           '<div><div class="who">Conectado como ' + j.data.display_name + "</div>" +
           '<div class="sub">Conta identificada via API oficial do TikTok (open_id ' + (j.data.open_id || "") + ")</div></div></div>";
         $("sem-token").style.display = "none";
-      } else {
-        status.textContent = "A API respondeu: " + JSON.stringify(j && j.error ? j.error : j);
+        return true;
       }
-    }).catch(function (e) { status.textContent = "Falha de rede ao consultar a API: " + e.message; });
+      status.textContent = "A API respondeu: " + JSON.stringify(j && j.error ? j.error : j);
+      return false;
+    }).catch(function (e) { status.textContent = "Falha de rede ao consultar a API: " + e.message; return false; });
+  }
+
+  $("btn-conectar").addEventListener("click", function () {
+    var t = tokenInput.value.trim();
+    if (!t) { $("conexao-status").textContent = "Cole um token de acesso para identificar a conta."; return; }
+    try { sessionStorage.setItem("drafts_access_token", t); } catch (e) {}
+    identificar(t);
   });
+
+  // Conexão automática: se a sessão já tem tokens (vieram do callback),
+  // renova quando expirados e identifica a conta sem pedir nada.
+  (function autoConectar() {
+    var t = C.storedAccessToken();
+    if (!t) return;
+    tokenInput.value = t;
+    if (C.accessTokenExpired() && C.storedRefreshToken() && C.isTokenApiConfigured()) {
+      $("conexao-status").textContent = "Renovando a conexão…";
+      C.refreshTokens().then(function () {
+        var novo = C.storedAccessToken();
+        if (novo) { tokenInput.value = novo; identificar(novo); }
+      }).catch(function (e) {
+        $("conexao-status").textContent = "A renovação da conexão falhou (" + e.message + "). Conecte de novo pela página de entrada.";
+      });
+    } else {
+      identificar(t);
+    }
+  })();
+
+  // Garante um token válido antes de uma chamada: renova se expirou.
+  function tokenValido() {
+    var t = token();
+    if (t && C.accessTokenExpired() && C.storedRefreshToken() && C.isTokenApiConfigured()) {
+      return C.refreshTokens().then(function () { return C.storedAccessToken() || t; })
+        .catch(function () { return t; });
+    }
+    return Promise.resolve(t);
+  }
 
   // ---------- Arquivo e legenda ----------
   var arquivoEl = $("arquivo");
@@ -157,21 +191,41 @@
     var btn = $("btn-enviar"); btn.disabled = true;
     var pl = plano(f);
     log("Arquivo: " + f.name + " (" + f.size + " bytes) · partes: " + pl.total + " × " + pl.chunkSize + " bytes");
-    log("Passo 1 · Abrindo o envio na API do TikTok…");
+    log("Passo 1 · Abrindo o envio…");
 
-    fetch(C.API_BASE + "/post/publish/inbox/video/init/", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + t, "Content-Type": "application/json; charset=UTF-8" },
-      body: JSON.stringify({ source_info: { source: "FILE_UPLOAD", video_size: f.size, chunk_size: pl.chunkSize, total_chunk_count: pl.total } })
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j || !j.data || !j.data.upload_url) {
-        marcar("init", "fail");
-        log("A API recusou a abertura do envio: " + JSON.stringify(j && j.error ? j.error : j));
-        resultado.innerHTML = '<div class="notice err"><strong>O TikTok não abriu o envio.</strong> A resposta da API está registrada no log acima — em geral é token expirado, escopo <code class="inline">video.upload</code> não aprovado para o aplicativo, ou o limite de 5 rascunhos pendentes em 24h já atingido.</div>';
-        btn.disabled = false; return;
+    // Token vencido com refresh disponível: renova antes de abrir o envio.
+    tokenValido().then(function (novoT) {
+      if (novoT) t = novoT;
+      abrirEnvio();
+    });
+
+    function abrirEnvio() {
+      var sourceInfo = { source: "FILE_UPLOAD", video_size: f.size, chunk_size: pl.chunkSize, total_chunk_count: pl.total };
+      var initP;
+      if (C.isTokenApiConfigured()) {
+        // Abertura pelo servidor seguro: POST /api/upload-init
+        initP = C.uploadInit(t, sourceInfo).then(function (d) {
+          if (!d || !d.upload_url) { var e = new Error("O servidor de conexão não devolveu o endereço de upload."); e.recusa = true; throw e; }
+          return d;
+        });
+      } else {
+        // Sem servidor configurado: chamada direta à API do TikTok
+        initP = fetch(C.API_BASE + "/post/publish/inbox/video/init/", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + t, "Content-Type": "application/json; charset=UTF-8" },
+          body: JSON.stringify({ source_info: sourceInfo })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j || !j.data || !j.data.upload_url) {
+            var e = new Error("A API recusou a abertura do envio: " + JSON.stringify(j && j.error ? j.error : j));
+            e.recusa = true;
+            throw e;
+          }
+          return j.data;
+        });
       }
+      initP.then(function (d) {
       marcar("init", "done");
-      var publishId = j.data.publish_id, uploadUrl = j.data.upload_url;
+      var publishId = d.publish_id, uploadUrl = d.upload_url;
       log("Envio aberto · publish_id " + publishId);
       log("Passo 2 · Enviando o arquivo em " + pl.total + " parte(s)…");
       progresso(5);
@@ -199,11 +253,15 @@
         });
       }
       proxima();
-    }).catch(function (e) {
-      marcar("init", "fail");
-      log("Falha de rede na abertura do envio: " + e.message);
-      btn.disabled = false;
-    });
+      }).catch(function (e) {
+        marcar("init", "fail");
+        log(e.message);
+        if (e.recusa) {
+          resultado.innerHTML = '<div class="notice err"><strong>O TikTok não abriu o envio.</strong> A resposta está registrada no log acima — em geral é token expirado, escopo <code class="inline">video.upload</code> não aprovado para o aplicativo, ou o limite de 5 rascunhos pendentes em 24h já atingido.</div>';
+        }
+        btn.disabled = false;
+      });
+    }
 
     function acompanhar(publishId, btn) {
       marcar("upload", "done");

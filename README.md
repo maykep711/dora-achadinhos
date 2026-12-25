@@ -60,20 +60,27 @@ Tudo que depende de ambiente mora em **um único arquivo**: `config.js`.
 
 **Vitrine / pendente de ativação (declarado nas próprias páginas):**
 - A troca automática do código de autorização por token exige um servidor
-  seguro (guarda o Client Secret). Neste site estático, essa etapa roda em
-  **modo de demonstração**: o callback explica o passo e a tela de envio
-  aceita um token de teste gerado pela autorização. A troca automática
-  entra no ar junto com o domínio próprio e o servidor do produto.
+  seguro (guarda o Client Secret). O front já implementa as chamadas ao
+  servidor — `POST /api/exchange` no callback, `POST /api/refresh` quando o
+  token expira e `POST /api/upload-init` na abertura do envio — todas
+  atrás da chave `TOKEN_API_BASE` em `config.js`. Enquanto ela estiver com
+  o placeholder, o site roda em **modo de demonstração**: o callback guarda
+  o código e a tela de envio aceita um token colado manualmente. Basta
+  preencher a URL real do servidor em `config.js` para a conexão
+  automática entrar no ar, sem tocar em nenhum outro arquivo.
 - Enquanto o app não for aprovado em produção no portal, a API do TikTok
   pode recusar identificações/envios (escopo não aprovado, conta fora do
   ambiente de teste). A tela mostra a resposta real da API nesses casos.
 
 ## Checklist — o que falta para a reaplicação
 
-- [ ] **Domínio próprio** (decisão do Mayke) e DNS apontado para a hospedagem
-- [ ] Trocar `REDIRECT_URI` em `config.js` e atualizar as 4 URLs no portal
-- [ ] Colar o `CLIENT_KEY` real em `config.js`
-- [ ] Servidor seguro de troca de código → token (ativar a conexão automática)
+- [x] **Domínio próprio** — draftly.best ativo, DNS no GitHub Pages (CNAME)
+- [x] `REDIRECT_URI` em `config.js` apontando para draftly.best
+- [x] `CLIENT_KEY` real colado em `config.js` (25/12/2026)
+- [ ] Atualizar as 4 URLs no portal para o domínio próprio (pacote de reenvio)
+- [ ] Servidor seguro de troca de código → token no ar e a URL dele
+      preenchida em `TOKEN_API_BASE` (`config.js`) — o front já chama
+      `/api/exchange`, `/api/refresh` e `/api/upload-init`
 - [ ] Definir o e-mail oficial de contato do produto e citá-lo nas páginas legais
 - [ ] Regravar o vídeo de demonstração seguindo `demo-roteiro.md`
       (site ao vivo no domínio próprio, barra de endereços visível,
