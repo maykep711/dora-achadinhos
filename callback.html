@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Autorização — Draftly</title>
+<title>Autorização — Draftly Drafts</title>
 <link rel="icon" type="image/png" href="app-icon.png">
+<link rel="apple-touch-icon" href="app-icon.png">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
 </head>
 <body>
 
 <header class="site-header">
-  <div class="wrap">
+  <div class="wrap-wide">
     <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Draftly">Draftly</a>
     <nav><a href="index.html">Início</a></nav>
   </div>
@@ -24,13 +25,30 @@
   </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© 2026 Draftly — criado por Dora Achadinhos</span>
-    <nav>
-      <a href="politica-de-privacidade.html">Política de Privacidade</a>
-      <a href="termos-de-servico.html">Termos de Serviço</a>
-    </nav>
+<footer class="site-footer">
+  <div class="wrap-wide">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><img src="app-icon.png" alt="Ícone do Draftly">Draftly</a>
+        <p>Ferramenta para criadores do TikTok enviarem vídeos prontos do computador direto para os rascunhos da própria conta — com revisão e publicação sempre manuais.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Produto</h4>
+        <a href="index.html#como-funciona">Como funciona</a>
+        <a href="index.html#recursos">Recursos</a>
+        <a href="entrar.html">Entrar com TikTok</a>
+        <a href="app.html">Tela de envio</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="politica-de-privacidade.html">Política de Privacidade</a>
+        <a href="termos-de-servico.html">Termos de Serviço</a>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© 2026 Draftly — criado por Dora Achadinhos. Todos os direitos reservados.</span>
+      <span class="footer-note">Produto independente, construído sobre as APIs oficiais do TikTok. TikTok é uma marca de seus respectivos proprietários.</span>
+    </div>
   </div>
 </footer>
 
@@ -46,7 +64,7 @@
   var savedState = null;
   try { savedState = sessionStorage.getItem("drafts_oauth_state"); } catch (e) {}
 
-  function titulo(t) { return '<h1 style="font-size:23px;margin:0 0 8px">' + t + "</h1>"; }
+  function titulo(t) { return '<h1 style="font-size:26px;margin:0 0 8px">' + t + "</h1>"; }
 
   if (err) {
     estado.innerHTML = titulo("A autorização não foi concluída") +
