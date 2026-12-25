@@ -16,6 +16,12 @@
    autorização do TikTok, não é segredo). O Client SECRET nunca entra
    neste site — ele vive só no servidor de token (TOKEN_API_BASE).
 
+   MODO SANDBOX: o app Sandbox ("Draftly Sandbox", o da demo de revisão)
+   tem a própria client key pública (SANDBOX_CLIENT_KEY). Abrir qualquer
+   página com ?sandbox=1 liga o modo (USE_SANDBOX) e ele fica lembrado
+   na sessão: a autorização usa a key do Sandbox e as chamadas ao
+   servidor de token levam mode: "sandbox". Sem o parâmetro, é produção.
+
    TOKEN_API_BASE: endereço do servidor seguro de token do Draftly.
    É ele quem troca o código de autorização por tokens (guardando o
    Client Secret), renova tokens expirados e abre os envios. Enquanto
@@ -29,6 +35,28 @@ window.DRAFTS_CONFIG = {
 
   // Client key público do app (portal TikTok for Developers)
   CLIENT_KEY: "aw9gu2x7jkbb8o6u",
+
+  // Client key público do app Sandbox ("Draftly Sandbox") — só é usado
+  // com o modo sandbox ligado (USE_SANDBOX abaixo)
+  SANDBOX_CLIENT_KEY: "sbaw55m4qnfk7p2ifz",
+
+  // Modo sandbox: liga com ?sandbox=1 na URL e fica lembrado na sessão
+  // (o retorno do OAuth cai no callback sem o parâmetro, mas na mesma
+  // sessão do navegador). ?sandbox=0 desliga e esquece.
+  USE_SANDBOX: (function () {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      if (p.get("sandbox") === "1") {
+        sessionStorage.setItem("drafts_use_sandbox", "1");
+        return true;
+      }
+      if (p.get("sandbox") === "0") {
+        sessionStorage.removeItem("drafts_use_sandbox");
+        return false;
+      }
+      return sessionStorage.getItem("drafts_use_sandbox") === "1";
+    } catch (e) { return false; }
+  })(),
 
   // ↓↓↓ ÚNICA LINHA A MUDAR QUANDO O DOMÍNIO PRÓPRIO ENTRAR ↓↓↓
   REDIRECT_URI: "https://draftly.best/callback.html",
@@ -48,10 +76,16 @@ window.DRAFTS_CONFIG = {
 window.DRAFTS_CONFIG.SITE_URL =
   window.DRAFTS_CONFIG.REDIRECT_URI.replace(/\/callback\.html$/, "");
 
-// Verdadeiro quando o CLIENT_KEY real já foi colado acima
+// Client key ativa: a do Sandbox no modo sandbox; a de produção no resto
+window.DRAFTS_CONFIG.activeClientKey = function () {
+  var c = window.DRAFTS_CONFIG;
+  return c.USE_SANDBOX ? c.SANDBOX_CLIENT_KEY : c.CLIENT_KEY;
+};
+
+// Verdadeiro quando a client key ativa (produção ou sandbox) é uma key real
 window.DRAFTS_CONFIG.isConfigured = function () {
-  return window.DRAFTS_CONFIG.CLIENT_KEY &&
-    window.DRAFTS_CONFIG.CLIENT_KEY.indexOf("COLE_AQUI") !== 0;
+  var k = window.DRAFTS_CONFIG.activeClientKey();
+  return !!k && k.indexOf("COLE_AQUI") !== 0;
 };
 
 // Verdadeiro quando a URL real do servidor de token já foi preenchida
@@ -66,7 +100,7 @@ window.DRAFTS_CONFIG.buildAuthorizeUrl = function () {
   var state = "drafts-" + Math.random().toString(36).slice(2, 10);
   try { sessionStorage.setItem("drafts_oauth_state", state); } catch (e) {}
   var params = new URLSearchParams({
-    client_key: c.CLIENT_KEY,
+    client_key: c.activeClientKey(),
     scope: c.SCOPES,
     response_type: "code",
     redirect_uri: c.REDIRECT_URI,
@@ -136,30 +170,40 @@ function draftsPostJson(path, body, headers) {
 
 // Troca o código de autorização por tokens, no servidor seguro.
 // POST {TOKEN_API_BASE}/api/exchange { code, redirect_uri }
+// (no modo sandbox, o corpo leva também mode: "sandbox")
 window.DRAFTS_CONFIG.exchangeCode = function (code) {
   var c = window.DRAFTS_CONFIG;
-  return draftsPostJson("/api/exchange", { code: code, redirect_uri: c.REDIRECT_URI })
+  var body = { code: code, redirect_uri: c.REDIRECT_URI };
+  if (c.USE_SANDBOX) body.mode = "sandbox";
+  return draftsPostJson("/api/exchange", body)
     .then(function (j) { return c.saveTokens(j); });
 };
 
 // Renova o access token usando o refresh token guardado.
 // POST {TOKEN_API_BASE}/api/refresh { refresh_token }
+// (no modo sandbox, o corpo leva também mode: "sandbox" — um refresh
+// token do Sandbox só renova com as credenciais do Sandbox)
 window.DRAFTS_CONFIG.refreshTokens = function () {
   var c = window.DRAFTS_CONFIG;
   var rt = c.storedRefreshToken();
   if (!rt) return Promise.reject(new Error("Nenhum refresh token nesta sessão."));
-  return draftsPostJson("/api/refresh", { refresh_token: rt })
+  var body = { refresh_token: rt };
+  if (c.USE_SANDBOX) body.mode = "sandbox";
+  return draftsPostJson("/api/refresh", body)
     .then(function (j) { return c.saveTokens(j); });
 };
 
 // Abre o envio de um vídeo pelo servidor (ele fala com a Content
 // Posting API do TikTok usando o token da conta conectada).
 // POST {TOKEN_API_BASE}/api/upload-init  Authorization: Bearer <token>
-// Corpo: os metadados do vídeo (mesmo formato do inbox/video/init).
+// Corpo: os metadados do vídeo (mesmo formato do inbox/video/init);
+// no modo sandbox, o corpo leva também mode: "sandbox".
 // Resposta: { publish_id, upload_url } (possivelmente dentro de data).
 window.DRAFTS_CONFIG.uploadInit = function (accessToken, sourceInfo) {
-  return draftsPostJson("/api/upload-init",
-    { source_info: sourceInfo },
+  var c = window.DRAFTS_CONFIG;
+  var body = { source_info: sourceInfo };
+  if (c.USE_SANDBOX) body.mode = "sandbox";
+  return draftsPostJson("/api/upload-init", body,
     { "Authorization": "Bearer " + accessToken })
     .then(function (j) { return draftsUnwrap(j); });
 };
