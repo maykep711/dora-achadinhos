@@ -236,14 +236,36 @@
         var start = idx * pl.chunkSize;
         var end = (idx === pl.total - 1) ? f.size - 1 : start + pl.chunkSize - 1;
         var parte = f.slice(start, end + 1);
+        // Content-Type só pode ser um dos tipos da doc oficial do TikTok
+        var ctype = ["video/mp4", "video/quicktime", "video/webm"].indexOf(f.type) >= 0 ? f.type : "video/mp4";
+        var range = "bytes " + start + "-" + end + "/" + f.size;
+        log("Enviando parte " + (idx + 1) + "/" + pl.total + " · Content-Type: " + ctype + " · Content-Length: " + parte.size + " · Content-Range: " + range);
+        // O corpo (body) É a parte do arquivo — sem ele o PUT sai vazio e o
+        // servidor recusa (o Content-Range promete bytes que não chegam).
+        // Content-Length NÃO é setado à mão: é header proibido no fetch do
+        // navegador (ignorado); com o body presente, o navegador envia o
+        // valor correto (= parte.size) automaticamente.
         fetch(uploadUrl, {
           method: "PUT",
-          headers: { "Content-Type": f.type || "video/mp4", "Content-Length": String(parte.size), "Content-Range": "bytes " + start + "-" + end + "/" + f.size }
+          headers: { "Content-Type": ctype, "Content-Range": range },
+          body: parte
         }).then(function (r) {
-          if (r.status !== 200 && r.status !== 201 && r.status !== 206) throw new Error("HTTP " + r.status);
+          if (r.status !== 200 && r.status !== 201 && r.status !== 206) {
+            // Instrumentação permanente: registra status, o Content-Range
+            // que o servidor devolveu e o corpo da resposta de erro
+            // (a doc diz que o endpoint não devolve corpo no sucesso,
+            // mas respostas de erro/gateway costumam trazer o motivo).
+            return r.text().catch(function () { return ""; }).then(function (txt) {
+              var detalhe = "HTTP " + r.status +
+                " · Content-Range da resposta: " + (r.headers.get("Content-Range") || "—") +
+                " · corpo da resposta: " + (txt ? txt.slice(0, 500) : "(vazio)");
+              log("Resposta de erro do upload — " + detalhe);
+              throw new Error(detalhe);
+            });
+          }
           idx++;
           progresso(5 + Math.round(80 * idx / pl.total));
-          log("Parte " + idx + "/" + pl.total + " enviada (bytes " + start + "–" + end + ").");
+          log("Parte " + idx + "/" + pl.total + " enviada (bytes " + start + "–" + end + ") · servidor recebeu até: " + (r.headers.get("Content-Range") || "—"));
           proxima();
         }).catch(function (e) {
           marcar("upload", "fail");
