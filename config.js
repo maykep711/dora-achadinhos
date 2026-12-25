@@ -207,3 +207,19 @@ window.DRAFTS_CONFIG.uploadInit = function (accessToken, sourceInfo) {
     { "Authorization": "Bearer " + accessToken })
     .then(function (j) { return draftsUnwrap(j); });
 };
+
+// Consulta o status de um envio PELO SERVIDOR (Get Post Status).
+// A chamada direta do navegador pro endpoint de status do TikTok é
+// bloqueada (a rota não devolve CORS: o fetch morre em "Load failed"
+// sem corpo), então ela passa pelo servidor como as outras.
+// POST {TOKEN_API_BASE}/api/status  Authorization: Bearer <token>
+// Corpo: { publish_id } (no modo sandbox, leva também mode: "sandbox").
+// Resposta: o JSON cru do TikTok — { data: { status, fail_reason },
+// error: { code, message, log_id } }.
+window.DRAFTS_CONFIG.fetchStatus = function (accessToken, publishId) {
+  var c = window.DRAFTS_CONFIG;
+  var body = { publish_id: publishId };
+  if (c.USE_SANDBOX) body.mode = "sandbox";
+  return draftsPostJson("/api/status", body,
+    { "Authorization": "Bearer " + accessToken });
+};

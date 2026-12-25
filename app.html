@@ -291,11 +291,22 @@
       var tentativas = 0;
       (function poll() {
         tentativas++;
-        fetch(C.API_BASE + "/post/publish/status/fetch/", {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + t, "Content-Type": "application/json; charset=UTF-8" },
-          body: JSON.stringify({ publish_id: publishId })
-        }).then(function (r) { return r.json(); }).then(function (j) {
+        var statusP;
+        if (C.isTokenApiConfigured()) {
+          // Consulta pelo servidor seguro: POST /api/status — a chamada
+          // direta do navegador pro endpoint de status do TikTok é
+          // bloqueada (a rota não devolve CORS: o fetch morre em
+          // "Load failed" sem corpo de resposta).
+          statusP = C.fetchStatus(t, publishId);
+        } else {
+          // Sem servidor configurado: chamada direta à API do TikTok
+          statusP = fetch(C.API_BASE + "/post/publish/status/fetch/", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + t, "Content-Type": "application/json; charset=UTF-8" },
+            body: JSON.stringify({ publish_id: publishId })
+          }).then(function (r) { return r.json(); });
+        }
+        statusP.then(function (j) {
           var st = j && j.data ? j.data.status : null;
           log("Status (" + tentativas + "): " + (st || JSON.stringify(j && j.error ? j.error : j)));
           if (st === "SEND_TO_USER_INBOX") {

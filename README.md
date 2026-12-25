@@ -62,7 +62,10 @@ Tudo que depende de ambiente mora em **um único arquivo**: `config.js`.
 - A troca automática do código de autorização por token exige um servidor
   seguro (guarda o Client Secret). O front já implementa as chamadas ao
   servidor — `POST /api/exchange` no callback, `POST /api/refresh` quando o
-  token expira e `POST /api/upload-init` na abertura do envio — todas
+  token expira, `POST /api/upload-init` na abertura do envio e
+  `POST /api/status` no acompanhamento (a rota de status do TikTok não
+  responde CORS pro navegador, então a consulta também passa pelo
+  servidor; só o PUT das partes vai direto à `upload_url`) — todas
   atrás da chave `TOKEN_API_BASE` em `config.js`. Enquanto ela estiver com
   o placeholder, o site roda em **modo de demonstração**: o callback guarda
   o código e a tela de envio aceita um token colado manualmente. Basta
