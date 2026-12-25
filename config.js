@@ -33,8 +33,8 @@ window.DRAFTS_CONFIG = {
   // ↓↓↓ ÚNICA LINHA A MUDAR QUANDO O DOMÍNIO PRÓPRIO ENTRAR ↓↓↓
   REDIRECT_URI: "https://draftly.best/callback.html",
 
-  // ↓↓↓ PREENCHER COM A URL DO SERVIDOR DE TOKEN QUANDO ELE ESTIVER NO AR ↓↓↓
-  TOKEN_API_BASE: "PREENCHER_COM_A_URL_DO_SERVIDOR",
+  // ↓↓↓ URL DO SERVIDOR DE TOKEN (Vercel) — preencher quando ele estiver no ar ↓↓↓
+  TOKEN_API_BASE: "https://draftly-server-phi.vercel.app",
 
   // Escopos solicitados no login (Login Kit + Content Posting API)
   SCOPES: "user.info.basic,video.upload",
