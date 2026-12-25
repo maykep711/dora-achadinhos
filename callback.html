@@ -64,12 +64,21 @@
   var savedState = null;
   try { savedState = sessionStorage.getItem("drafts_oauth_state"); } catch (e) {}
 
+  // Codifica texto vindo de fora (URL, servidor) antes de entrar em
+  // innerHTML — parâmetros da URL e mensagens de erro não podem injetar
+  // marcação numa página que participa do fluxo de tokens.
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
   function titulo(t) { return '<h1 style="font-size:26px;margin:0 0 8px">' + t + "</h1>"; }
 
   if (err) {
     estado.innerHTML = titulo("A autorização não foi concluída") +
-      '<div class="notice err"><strong>' + err + "</strong>" +
-      (errDesc ? "<br>" + decodeURIComponent(errDesc.replace(/\+/g, " ")) : "") + "</div>" +
+      '<div class="notice err"><strong>' + esc(err) + "</strong>" +
+      (errDesc ? "<br>" + esc(decodeURIComponent(errDesc.replace(/\+/g, " "))) : "") + "</div>" +
       "<p>Nenhum acesso foi concedido. Você pode tentar novamente quando quiser — a autorização só vale depois que você aprova na página do TikTok.</p>";
     acao.innerHTML = '<a class="btn" href="entrar.html">Tentar novamente</a>';
     return;
@@ -105,12 +114,18 @@
     estado.innerHTML = titulo("Conectando sua conta…") +
       "<p>Você aprovou o <strong>" + C.APP_NAME + "</strong> na página do TikTok. Estamos concluindo a conexão no nosso servidor seguro…</p>";
     C.exchangeCode(code).then(function () {
+      // O código de autorização é de uso único e já foi consumido pela
+      // troca — não precisa continuar guardado na sessão.
+      try {
+        sessionStorage.removeItem("drafts_auth_code");
+        sessionStorage.removeItem("drafts_auth_code_at");
+      } catch (e) {}
       estado.innerHTML = titulo("Conta conectada ✅") +
         "<p>A autorização foi concluída e a conexão está ativa nesta sessão. Sua conta aparece identificada (nome e foto, via API oficial do TikTok) na tela de envio — é só escolher o vídeo e mandar o primeiro rascunho.</p>";
       acao.innerHTML = '<a class="btn" href="app.html">Ir para a tela de envio</a>';
     }).catch(function (e) {
       estado.innerHTML = titulo("A autorização chegou, mas a conexão falhou") +
-        '<div class="notice err">O servidor de conexão respondeu: ' + e.message + "</div>" +
+        '<div class="notice err">O servidor de conexão respondeu: ' + esc(e.message) + "</div>" +
         "<p>O código de autorização foi recebido do TikTok, mas a troca por tokens não foi concluída. Você pode tentar conectar de novo — se o problema continuar, a tela de envio também aceita um token de acesso colado manualmente.</p>";
       acao.innerHTML = '<a class="btn" href="entrar.html">Tentar novamente</a> <a class="btn ghost" href="app.html" style="margin-left:8px">Ir para a tela de envio</a>';
     });
@@ -119,9 +134,9 @@
 
   estado.innerHTML = titulo("Autorização recebida ✅") +
     "<p>Você aprovou o <strong>" + C.APP_NAME + "</strong> na página do TikTok, e o TikTok devolveu um código de autorização para este site:</p>" +
-    '<code class="block">' + code + "</code>" +
+    '<code class="block">' + esc(code) + "</code>" +
     "<p><strong>Como a conexão é concluída:</strong> este código é trocado pelo token de acesso no nosso servidor seguro — a chave secreta do aplicativo nunca passa pelo navegador. Com a conexão ativa, sua conta aparece identificada (nome e foto, via API do TikTok) na tela de envio.</p>" +
-    '<div class="notice warn"><strong>Ambiente de demonstração:</strong> enquanto a ativação de produção do aplicativo é concluída, a troca automática do código fica desativada neste endereço. A tela de envio mostra o fluxo completo, passo a passo, e aceita um token de acesso de teste (gerado pela autorização acima) para executar o envio de verdade contra a API do TikTok.</div>';
+    '<div class="notice warn"><strong>Conexão automática indisponível neste endereço:</strong> a troca automática do código por tokens não está ativa aqui. A tela de envio mostra o fluxo completo, passo a passo, e aceita um token de acesso (gerado pela autorização acima) para executar o envio contra a API oficial do TikTok.</div>';
   acao.innerHTML = '<a class="btn" href="app.html">Ir para a tela de envio</a>';
 })();
 </script>

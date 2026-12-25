@@ -33,7 +33,7 @@
     <div id="sem-token">
       <p style="color:var(--muted)">Quando você conclui a autorização do TikTok (página de entrada), a troca do código por tokens acontece no nosso servidor seguro e a sua conta aparece identificada aqui automaticamente. Se a conexão automática não estiver ativa nesta sessão, cole um token de acesso válido abaixo para identificar a conta manualmente.</p>
       <label class="field" for="token">Token de acesso (manual)</label>
-      <input type="text" id="token" placeholder="act.…" autocomplete="off" spellcheck="false">
+      <input type="password" id="token" placeholder="act.…" autocomplete="off" spellcheck="false">
       <p style="font-size:13px;color:var(--muted)">O token fica só nesta sessão do navegador (memória da aba) e é enviado apenas para a API oficial do TikTok e para o nosso servidor de conexão. Ele expira em poucas horas; com um refresh token nesta sessão, o site renova sozinho ao expirar.</p>
       <button class="btn small" id="btn-conectar" type="button">Identificar minha conta</button>
       <span id="conexao-status" style="margin-left:10px;font-size:14px"></span>
@@ -99,6 +99,14 @@
 (function () {
   var C = window.DRAFTS_CONFIG;
   var $ = function (id) { return document.getElementById(id); };
+  // Codifica texto vindo de fora (API, URL, servidor) antes de entrar em
+  // innerHTML — sem isso, um nome de exibição ou mensagem de erro com
+  // marcação poderia injetar HTML na página que guarda os tokens.
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
   var tokenInput = $("token"), logEl = $("log"), bar = $("progresso"), barFill = bar.querySelector("div");
 
   function token() { try { return sessionStorage.getItem("drafts_access_token") || tokenInput.value.trim(); } catch (e) { return tokenInput.value.trim(); } }
@@ -123,9 +131,9 @@
         status.textContent = "";
         $("perfil").innerHTML =
           '<div class="profile">' +
-          (j.data.avatar_url ? '<img src="' + j.data.avatar_url + '" alt="Foto da conta">' : "") +
-          '<div><div class="who">Conectado como ' + j.data.display_name + "</div>" +
-          '<div class="sub">Conta identificada via API oficial do TikTok (open_id ' + (j.data.open_id || "") + ")</div></div></div>";
+          (j.data.avatar_url ? '<img src="' + esc(j.data.avatar_url) + '" alt="Foto da conta">' : "") +
+          '<div><div class="who">Conectado como ' + esc(j.data.display_name) + "</div>" +
+          '<div class="sub">Conta identificada via API oficial do TikTok (open_id ' + esc(j.data.open_id || "") + ")</div></div></div>";
         $("sem-token").style.display = "none";
         return true;
       }
@@ -333,7 +341,7 @@
             btn.disabled = false;
           } else if (st === "FAILED") {
             marcar("status", "fail");
-            resultado.innerHTML = '<div class="notice err"><strong>O TikTok marcou o envio como falho.</strong> Motivo registrado no log acima (' + ((j.data && j.data.fail_reason) || "sem detalhe") + ').</div>';
+            resultado.innerHTML = '<div class="notice err"><strong>O TikTok marcou o envio como falho.</strong> Motivo registrado no log acima (' + esc((j.data && j.data.fail_reason) || "sem detalhe") + ').</div>';
             btn.disabled = false;
           } else if (tentativas >= 24) {
             resultado.innerHTML = '<div class="notice warn">O TikTok ainda está processando. O rascunho aparece na caixa de entrada da sua conta quando o processamento termina — confira no aplicativo em alguns minutos.</div>';
